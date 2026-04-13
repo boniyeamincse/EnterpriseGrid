@@ -3,7 +3,7 @@ services:
   # ── Reverse Proxy ──────────────────────────────────────────────
   proxy:
     image: nginx:alpine
-    container_name: rohul-proxy
+    container_name: enterprisegrid-proxy
     ports:
       - "8080:80"
     volumes:
@@ -18,45 +18,50 @@ services:
 
   # ── Module: Human Resources ────────────────────────────────────
   hr:
+    image: boniyeamin/enterprisegrid-hr
     build:
       context: ./hr
-    container_name: rohul-hr
+    container_name: enterprisegrid-hr
     expose:
       - "80"
     restart: unless-stopped
 
   # ── Module: Payroll ────────────────────────────────────────────
   parol:
+    image: boniyeamin/enterprisegrid-parol
     build:
       context: ./parol
-    container_name: rohul-parol
+    container_name: enterprisegrid-parol
     expose:
       - "80"
     restart: unless-stopped
 
   # ── Module: Sales ──────────────────────────────────────────────
   sell:
+    image: boniyeamin/enterprisegrid-sell
     build:
       context: ./sell
-    container_name: rohul-sell
+    container_name: enterprisegrid-sell
     expose:
       - "80"
     restart: unless-stopped
 
   # ── Module: Tax ────────────────────────────────────────────────
   tax:
+    image: boniyeamin/enterprisegrid-tax
     build:
       context: ./tax
-    container_name: rohul-tax
+    container_name: enterprisegrid-tax
     expose:
       - "80"
     restart: unless-stopped
 
   # ── Module: VAT ────────────────────────────────────────────────
   vat:
+    image: boniyeamin/enterprisegrid-vat
     build:
       context: ./vat
-    container_name: rohul-vat
+    container_name: enterprisegrid-vat
     expose:
       - "80"
     restart: unless-stopped

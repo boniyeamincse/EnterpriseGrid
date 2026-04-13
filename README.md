@@ -1,7 +1,19 @@
-# Rohul — Multi-Module Business Web System
+# EnterpriseGrid — Micro-Module Business Ecosystem
 
-A containerized multi-module web application serving 5 business departments
-through a single Nginx reverse proxy. Built with HTML, CSS, Docker, and Nginx.
+[![Docker](https://img.shields.io/badge/Docker-20.10+-blue?logo=docker&logoColor=white)](https://www.docker.com/)
+[![Nginx](https://img.shields.io/badge/Nginx-Latest-green?logo=nginx&logoColor=white)](https://nginx.org/)
+[![Status](https://img.shields.io/badge/Status-Portfolio--Ready-brightgreen)](https://github.com/boniyeamin)
+
+A professional, containerized multi-module web ecosystem designed for scalable business operations. This project demonstrates a production-grade microservice architecture featuring dedicated modules for HR, Payroll, Sales, Tax, and VAT, all orchestrated through a centralized Nginx reverse proxy.
+
+## 🚀 Key Features
+
+- **Modular Microservice Architecture**: 5 independent business modules (HR, Payroll, Sales, Tax, VAT) running in isolated containers.
+- **Centralized Reverse Proxy**: Single entry point using Nginx for routing, security, and load balancing.
+- **Automated DevOps Wrapper**: Custom `run.sh` script to manage the entire lifecycle (build, deploy, status, health, registry).
+- **Registry Integration**: Seamless CI/CD-ready workflow for pushing images to Docker Hub (`boniyeamin` registry).
+- **Network Isolation**: All modules communicate on a private internal Docker network, hidden from direct public access.
+- **Health Monitoring**: Integrated status checks and HTTP endpoint validation across all routes.
 
 ---
 
@@ -17,30 +29,36 @@ through a single Nginx reverse proxy. Built with HTML, CSS, Docker, and Nginx.
 
 ---
 
-## Architecture
+## 🏗️ Architecture
 
-```
-Browser
-   │
-   ▼  port 8080
-rohul-proxy  (nginx:alpine — reverse proxy)
-   │
-   ├──► rohul-hr      (nginx:alpine — /hr/)
-   ├──► rohul-parol   (nginx:alpine — /parol/)
-   ├──► rohul-sell    (nginx:alpine — /sell/)
-   ├──► rohul-tax     (nginx:alpine — /tax/)
-   └──► rohul-vat     (nginx:alpine — /vat/)
+```mermaid
+graph TD
+    Client[Browser/Client] -- 8080 --> Proxy[enterprisegrid-proxy: Nginx]
+    
+    subgraph Internal Docker Network (enterprisegrid_default)
+        Proxy -- /hr/ --> HR[enterprisegrid-hr: Service]
+        Proxy -- /parol/ --> Payroll[enterprisegrid-parol: Service]
+        Proxy -- /sell/ --> Sales[enterprisegrid-sell: Service]
+        Proxy -- /tax/ --> Tax[enterprisegrid-tax: Service]
+        Proxy -- /vat/ --> VAT[enterprisegrid-vat: Service]
+    end
+
+    style Proxy fill:#f9f,stroke:#333,stroke-width:2px
+    style HR fill:#bbf,stroke:#333
+    style Payroll fill:#bbf,stroke:#333
+    style Sales fill:#bbf,stroke:#333
+    style Tax fill:#bbf,stroke:#333
+    style VAT fill:#bbf,stroke:#333
 ```
 
-All module containers are on an internal Docker network and are not
-directly accessible from the host. Only the proxy is exposed on port 8080.
+The system employs a reverse proxy architecture. Only the **Nginx Proxy** is exposed to the host machine (Port 8080), while all underlying service modules are strictly isolated within the internal `enterprisegrid_default` network for enhanced security and simplified routing.
 
 ---
 
 ## Project Structure
 
 ```
-rohul/
+EnterpriseGrid/
 ├── run.sh                 ← Management script (start/stop/rebuild/logs...)
 ├── MAINTENANCE.txt        ← Full maintenance guidelines
 ├── docker-compose.yml     ← Orchestrates all 6 containers
@@ -88,7 +106,7 @@ docker compose version
 
 ```bash
 # 1. Clone or enter the project folder
-cd rohul
+cd EnterpriseGrid
 
 # 2. Make the script executable (first time only)
 chmod +x run.sh
@@ -124,6 +142,8 @@ All operations are managed through the `run.sh` script:
 | `health` | Check if all containers are running |
 | `logs [service]` | Stream logs — all containers or a specific one |
 | `update` | Pull latest base images and redeploy |
+| `push`   | **Build and push images to boniyeamin's Docker Hub** |
+| `login`  | Authenticate with Docker Hub |
 | `clean` | Remove all containers, images, and volumes |
 | `help` | Show usage information |
 
@@ -175,7 +195,7 @@ docker compose up -d hr
    crm:
      build:
        context: ./crm
-     container_name: rohul-crm
+     container_name: enterprisegrid-crm
      expose:
        - "80"
      restart: unless-stopped
@@ -222,6 +242,9 @@ See [MAINTENANCE.txt](MAINTENANCE.txt) for the full maintenance guide including:
 
 ---
 
-## License
+## 📄 License
 
-Internal use only. &copy; 2026 Rohul.
+This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
+
+---
+*Created by **Boni Yeamin** — [GitHub](https://github.com/boniyeamincse/EnterpriseGrid)*

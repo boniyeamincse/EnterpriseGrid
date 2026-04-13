@@ -1,22 +1,22 @@
-# Docker Maintenance Guidelines
-# Rohul — Multi-Module Web System
+# EnterpriseGrid Maintenance Guidelines
+# Multi-Module Business Ecosystem
 ===============================================================================
 
 ## 1. Overview
 
-The Rohul system runs 6 Docker containers managed by Docker Compose:
+The EnterpriseGrid system runs 6 Docker containers managed by Docker Compose:
 
 | Container       | Role                         | Internal Port |
 |----------------|------------------------------|---------------|
-| rohul-proxy     | Nginx reverse proxy (entry)  | 8080 → 80     |
-| rohul-hr        | Human Resources module       | 80 (internal) |
-| rohul-parol     | Payroll module               | 80 (internal) |
-| rohul-sell      | Sales module                 | 80 (internal) |
-| rohul-tax       | Tax module                   | 80 (internal) |
-| rohul-vat       | VAT module                   | 80 (internal) |
+| enterprisegrid-proxy | Nginx reverse proxy (entry)  | 8080 → 80     |
+| enterprisegrid-hr    | Human Resources module       | 80 (internal) |
+| enterprisegrid-parol | Payroll module               | 80 (internal) |
+| enterprisegrid-sell  | Sales module                 | 80 (internal) |
+| enterprisegrid-tax   | Tax module                   | 80 (internal) |
+| enterprisegrid-vat   | VAT module                   | 80 (internal) |
 
-Only `rohul-proxy` is exposed to the host (port 8080). All module containers
-are isolated on the internal Docker network `rohul_default`.
+Only `enterprisegrid-proxy` is exposed to the host (port 8080). All module containers
+are isolated on the internal Docker network `enterprisegrid_default`.
 
 -------------------------------------------------------------------------------
 
@@ -38,6 +38,10 @@ are isolated on the internal Docker network `rohul_default`.
 
 ### Health Check
     ./run.sh health
+
+### Registry Operations (Docker Hub)
+    ./run.sh login           # authenticate with Docker Hub
+    ./run.sh push            # build and push images to boniyeamin's account
 
 -------------------------------------------------------------------------------
 
@@ -99,27 +103,27 @@ Then add the service in docker-compose.yml and rebuild:
 
 Test config before applying:
 
-    docker exec rohul-proxy nginx -t
+    docker exec enterprisegrid-proxy nginx -t
 
 Reload without downtime:
 
-    docker exec rohul-proxy nginx -s reload
+    docker exec enterprisegrid-proxy nginx -s reload
 
 -------------------------------------------------------------------------------
 
 ## 6. Backup & Recovery
 
 ### Backup current config
-    tar -czf rohul-backup-$(date +%Y%m%d).tar.gz \
+    tar -czf enterprisegrid-backup-$(date +%Y%m%d).tar.gz \
       docker-compose.yml nginx/ hr/ parol/ sell/ tax/ vat/
 
 ### Full clean restore
-    ./run.sh clean          # remove all containers and images
+    ./run.sh clean          # STOP and DELETE all containers, images, and volumes
     ./run.sh start          # rebuild and restart from source
 
 ### Emergency: restart a single container
-    docker restart rohul-hr
-    docker restart rohul-proxy
+    docker restart enterprisegrid-hr
+    docker restart enterprisegrid-proxy
 
 -------------------------------------------------------------------------------
 
@@ -127,7 +131,7 @@ Reload without downtime:
 
 ### Container won't start
     docker compose logs <service>       # read error output
-    docker inspect rohul-<service>      # check container config
+    docker inspect enterprisegrid-<service>      # check container config
 
 ### Port 8080 already in use
     lsof -i :8080                       # find process using the port
@@ -136,7 +140,7 @@ Reload without downtime:
 
 ### 502 Bad Gateway from proxy
     ./run.sh health                     # check if module container is up
-    docker restart rohul-<module>       # restart the specific module
+    docker restart enterprisegrid-<module>       # restart the specific module
 
 ### CSS/images not loading after rebuild
     docker compose build --no-cache <service>
@@ -151,7 +155,7 @@ Reload without downtime:
 ## 8. Security Guidelines
 
 - Never expose individual module containers to host ports directly.
-  All external traffic must go through `rohul-proxy`.
+  All external traffic must go through `enterprisegrid-proxy`.
 - Keep nginx:alpine base image updated monthly with `./run.sh update`.
 - Do not store secrets (passwords, API keys) in Dockerfiles or HTML.
   Use Docker secrets or environment variable files (.env) for sensitive data.
@@ -168,13 +172,13 @@ Reload without downtime:
 | List running containers           | `docker ps`                                |
 | List all containers               | `docker ps -a`                             |
 | List images                       | `docker images`                            |
-| Enter container shell             | `docker exec -it rohul-hr sh`              |
+| Enter container shell             | `docker exec -it enterprisegrid-hr sh`     |
 | View resource usage               | `docker stats`                             |
 | Remove stopped containers         | `docker container prune`                   |
 | Remove unused images              | `docker image prune`                       |
 | Remove unused volumes             | `docker volume prune`                      |
 | Full system cleanup               | `docker system prune -af`                  |
-| Show network info                 | `docker network inspect rohul_default`     |
+| Show network info                 | `docker network inspect enterprisegrid_default` |
 
 -------------------------------------------------------------------------------
 
@@ -187,5 +191,14 @@ Reload without downtime:
 | Level 3   | Full `./run.sh clean` and `./run.sh start`              |
 | Level 4   | Restore from backup tar archive                         |
 
+-------------------------------------------------------------------------------
+
+## 11. Registry Management
+
+To keep Docker Hub cleaned and updated:
+1. Always run `./run.sh push` after successful local testing.
+2. If you change the Docker username, update `DOCKER_USER` in `run.sh` and `image` tags in `docker-compose.yml`.
+3. Use the `login` command if you encounter "permission denied" or "authentication required" errors during push.
+
 ===============================================================================
-Last updated: April 2026
+Last updated: 13 April 2026

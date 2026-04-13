@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # =============================================================================
-# run.sh — Rohul Docker Management Script
+# run.sh — EnterpriseGrid Docker Management Script
 # Usage: ./run.sh [command]
 # =============================================================================
 
@@ -16,8 +16,9 @@ NC='\033[0m' # No Color
 
 # ── Config ───────────────────────────────────────────────────────────────────
 COMPOSE_FILE="$(cd "$(dirname "$0")" && pwd)/docker-compose.yml"
-PROJECT_NAME="rohul"
+PROJECT_NAME="EnterpriseGrid"
 PORT=8080
+DOCKER_USER="boniyeamin"
 MODULES=("hr" "parol" "sell" "tax" "vat")
 
 # ── Helpers ──────────────────────────────────────────────────────────────────
@@ -36,7 +37,7 @@ check_docker() {
 # ── Commands ─────────────────────────────────────────────────────────────────
 
 cmd_start() {
-  header "Starting Rohul Services"
+  header "Starting EnterpriseGrid Services"
   check_docker
   info "Building images (skipped if up to date)..."
   docker compose -f "$COMPOSE_FILE" up -d --build
@@ -51,14 +52,14 @@ cmd_start() {
 }
 
 cmd_stop() {
-  header "Stopping Rohul Services"
+  header "Stopping EnterpriseGrid Services"
   check_docker
   docker compose -f "$COMPOSE_FILE" down
   success "All containers stopped."
 }
 
 cmd_restart() {
-  header "Restarting Rohul Services"
+  header "Restarting EnterpriseGrid Services"
   check_docker
   docker compose -f "$COMPOSE_FILE" restart
   success "All containers restarted."
@@ -129,26 +130,42 @@ cmd_update() {
   success "Update complete."
 }
 
+cmd_push() {
+  header "Pushing Images to Docker Hub"
+  check_docker
+  info "Building any out-of-date images..."
+  docker compose -f "$COMPOSE_FILE" build
+  info "Pushing images as ${DOCKER_USER}..."
+  docker compose -f "$COMPOSE_FILE" push
+  success "All images pushed to Docker Hub."
+}
+
+cmd_login() {
+  header "Docker Hub Login"
+  info "Logging in as ${DOCKER_USER}..."
+  docker login -u "${DOCKER_USER}"
+}
+
 cmd_health() {
   header "Health Check"
   check_docker
   local all_ok=true
   for mod in "${MODULES[@]}"; do
     local running
-    running=$(docker inspect --format='{{.State.Running}}' "rohul-${mod}" 2>/dev/null || echo "false")
+    running=$(docker inspect --format='{{.State.Running}}' "enterprisegrid-${mod}" 2>/dev/null || echo "false")
     if [[ "$running" == "true" ]]; then
-      success "rohul-${mod}  →  Running"
+      success "enterprisegrid-${mod}  →  Running"
     else
-      warn "rohul-${mod}  →  NOT running"
+      warn "enterprisegrid-${mod}  →  NOT running"
       all_ok=false
     fi
   done
   local proxy_running
-  proxy_running=$(docker inspect --format='{{.State.Running}}' "rohul-proxy" 2>/dev/null || echo "false")
+  proxy_running=$(docker inspect --format='{{.State.Running}}' "enterprisegrid-proxy" 2>/dev/null || echo "false")
   if [[ "$proxy_running" == "true" ]]; then
-    success "rohul-proxy  →  Running  (port ${PORT})"
+    success "enterprisegrid-proxy  →  Running  (port ${PORT})"
   else
-    warn "rohul-proxy  →  NOT running"
+    warn "enterprisegrid-proxy  →  NOT running"
     all_ok=false
   fi
   echo ""
@@ -160,7 +177,7 @@ cmd_health() {
 }
 
 usage() {
-  echo -e "\n${BOLD}Rohul Docker Manager${NC}\n"
+  echo -e "\n${BOLD}EnterpriseGrid Docker Manager${NC}\n"
   echo -e "  ${CYAN}Usage:${NC} ./run.sh <command> [options]\n"
   echo -e "  ${BOLD}Commands:${NC}"
   echo -e "    ${GREEN}start${NC}           Build images and start all containers"
@@ -171,6 +188,8 @@ usage() {
   echo -e "    ${GREEN}logs [service]${NC}  Stream logs (all or a specific service)"
   echo -e "    ${GREEN}health${NC}          Check if all containers are running"
   echo -e "    ${GREEN}update${NC}          Pull latest base images and redeploy"
+  echo -e "    ${GREEN}push${NC}            Build and push images to Docker Hub"
+  echo -e "    ${GREEN}login${NC}           Log in to Docker Hub as ${DOCKER_USER}"
   echo -e "    ${GREEN}clean${NC}           Remove containers, images, and volumes"
   echo -e "    ${GREEN}help${NC}            Show this help message\n"
   echo -e "  ${BOLD}Examples:${NC}"
@@ -191,6 +210,8 @@ case "$COMMAND" in
   logs)    cmd_logs "$@" ;;
   health)  cmd_health  ;;
   update)  cmd_update  ;;
+  push)    cmd_push    ;;
+  login)   cmd_login   ;;
   clean)   cmd_clean   ;;
   help|--help|-h) usage ;;
   *) error "Unknown command: '${COMMAND}'. Run './run.sh help' for usage." ;;
