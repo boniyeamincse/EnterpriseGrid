@@ -231,9 +231,12 @@ docker compose up -d hr
 
 ---
 
-## Maintenance
+## 📚 Resources
 
-See [MAINTENANCE.txt](MAINTENANCE.txt) for the full maintenance guide including:
+- **[ARCHITECTURE.md](ARCHITECTURE.md)** — Deep-dive into system design, data flow, and ASCII visualizations.
+- **[MAINTENANCE.txt](MAINTENANCE.txt)** — Full operation guidelines and security checklists.
+
+---
 - Daily / weekly / monthly checklists
 - Backup and recovery procedures
 - Security guidelines
