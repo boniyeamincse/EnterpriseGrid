@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAT - Value Added Tax</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <header>
+    <div class="container">
+      <h1>&#128190; VAT Management</h1>
+      <nav>
+        <a href="#">Dashboard</a>
+        <a href="#">Invoices</a>
+        <a href="#">Returns</a>
+        <a href="#">Refunds</a>
+        <a href="#">Reports</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <section class="hero">
+      <h2>VAT Portal</h2>
+      <p>Manage VAT invoices, submit returns, track refunds, and ensure full compliance.</p>
+      <a href="#" class="btn">Submit Return</a>
+    </section>
+
+    <section class="cards">
+      <div class="card">
+        <div class="card-icon">&#128178;</div>
+        <h3>VAT Collected</h3>
+        <p class="stat">$19,640</p>
+        <p>This quarter</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128196;</div>
+        <h3>Invoices</h3>
+        <p class="stat">512</p>
+        <p>Total issued</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128257;</div>
+        <h3>VAT Refunds</h3>
+        <p class="stat">$2,300</p>
+        <p>Pending refunds</p>
+      </div>
+      <div class="card">
+        <div class="card-icon">&#128197;</div>
+        <h3>Next Return</h3>
+        <p class="stat">Apr 30</p>
+        <p>Q1 2026 deadline</p>
+      </div>
+    </section>
+
+    <section class="table-section">
+      <h2>VAT Invoice Records</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Invoice No.</th>
+              <th>Customer</th>
+              <th>Net Amount</th>
+              <th>VAT Rate</th>
+              <th>VAT Amount</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>INV-4401</td>
+              <td>Green Tech Ltd</td>
+              <td>$10,000</td>
+              <td>15%</td>
+              <td>$1,500</td>
+              <td><span class="badge paid">Paid</span></td>
+            </tr>
+            <tr>
+              <td>INV-4402</td>
+              <td>Blue Sky Corp</td>
+              <td>$6,500</td>
+              <td>15%</td>
+              <td>$975</td>
+              <td><span class="badge paid">Paid</span></td>
+            </tr>
+            <tr>
+              <td>INV-4403</td>
+              <td>Nova Retail</td>
+              <td>$3,200</td>
+              <td>15%</td>
+              <td>$480</td>
+              <td><span class="badge unpaid">Unpaid</span></td>
+            </tr>
+            <tr>
+              <td>INV-4404</td>
+              <td>Delta Supplies</td>
+              <td>$8,700</td>
+              <td>15%</td>
+              <td>$1,305</td>
+              <td><span class="badge refund">Refund</span></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <footer>
+    <p>&copy; 2026 VAT Department. All rights reserved.</p>
+  </footer>
+
+</body>
+</html>
