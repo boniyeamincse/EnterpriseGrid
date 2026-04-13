@@ -1,0 +1,191 @@
+# Docker Maintenance Guidelines
+# Rohul — Multi-Module Web System
+===============================================================================
+
+## 1. Overview
+
+The Rohul system runs 6 Docker containers managed by Docker Compose:
+
+| Container       | Role                         | Internal Port |
+|----------------|------------------------------|---------------|
+| rohul-proxy     | Nginx reverse proxy (entry)  | 8080 → 80     |
+| rohul-hr        | Human Resources module       | 80 (internal) |
+| rohul-parol     | Payroll module               | 80 (internal) |
+| rohul-sell      | Sales module                 | 80 (internal) |
+| rohul-tax       | Tax module                   | 80 (internal) |
+| rohul-vat       | VAT module                   | 80 (internal) |
+
+Only `rohul-proxy` is exposed to the host (port 8080). All module containers
+are isolated on the internal Docker network `rohul_default`.
+
+-------------------------------------------------------------------------------
+
+## 2. Daily Operations
+
+### Start All Services
+    ./run.sh start
+
+### Stop All Services
+    ./run.sh stop
+
+### Check Status & Endpoints
+    ./run.sh status
+
+### View Live Logs
+    ./run.sh logs            # all containers
+    ./run.sh logs hr         # single module
+    ./run.sh logs proxy      # reverse proxy only
+
+### Health Check
+    ./run.sh health
+
+-------------------------------------------------------------------------------
+
+## 3. Updating Content
+
+When you edit HTML or CSS files inside any module folder:
+
+    ./run.sh rebuild
+
+This forces Docker to rebuild images without cache and redeploys all containers.
+
+For a single module only (e.g., hr):
+
+    docker compose build hr
+    docker compose up -d hr
+
+-------------------------------------------------------------------------------
+
+## 4. Scheduled Maintenance Checklist
+
+### Daily
+- [ ] Run `./run.sh health` to confirm all 6 containers are up
+- [ ] Check `./run.sh logs proxy` for any 502/504 errors
+
+### Weekly
+- [ ] Run `./run.sh update` to pull the latest nginx:alpine base image
+- [ ] Review disk usage: `docker system df`
+
+### Monthly
+- [ ] Rotate logs: `docker compose logs > logs-$(date +%Y-%m).txt`
+- [ ] Remove unused images: `docker image prune -f`
+- [ ] Verify all URL endpoints respond HTTP 200 with `./run.sh status`
+
+### Quarterly
+- [ ] Review nginx.conf for security header updates
+- [ ] Audit container restart policies in docker-compose.yml
+- [ ] Test full `./run.sh clean` → `./run.sh start` cycle in staging
+
+-------------------------------------------------------------------------------
+
+## 5. Updating the Nginx Reverse Proxy
+
+Edit the proxy config:
+
+    nano nginx/nginx.conf
+
+To add a new module (e.g., `crm`):
+
+    # Inside the server {} block in nginx/nginx.conf
+    location /crm/ {
+        proxy_pass         http://crm/;
+        proxy_set_header   Host $host;
+        proxy_set_header   X-Real-IP $remote_addr;
+    }
+
+Then add the service in docker-compose.yml and rebuild:
+
+    ./run.sh rebuild
+
+Test config before applying:
+
+    docker exec rohul-proxy nginx -t
+
+Reload without downtime:
+
+    docker exec rohul-proxy nginx -s reload
+
+-------------------------------------------------------------------------------
+
+## 6. Backup & Recovery
+
+### Backup current config
+    tar -czf rohul-backup-$(date +%Y%m%d).tar.gz \
+      docker-compose.yml nginx/ hr/ parol/ sell/ tax/ vat/
+
+### Full clean restore
+    ./run.sh clean          # remove all containers and images
+    ./run.sh start          # rebuild and restart from source
+
+### Emergency: restart a single container
+    docker restart rohul-hr
+    docker restart rohul-proxy
+
+-------------------------------------------------------------------------------
+
+## 7. Troubleshooting
+
+### Container won't start
+    docker compose logs <service>       # read error output
+    docker inspect rohul-<service>      # check container config
+
+### Port 8080 already in use
+    lsof -i :8080                       # find process using the port
+    # Change host port in docker-compose.yml: "9090:80"
+    ./run.sh restart
+
+### 502 Bad Gateway from proxy
+    ./run.sh health                     # check if module container is up
+    docker restart rohul-<module>       # restart the specific module
+
+### CSS/images not loading after rebuild
+    docker compose build --no-cache <service>
+    docker compose up -d <service>
+
+### Out of disk space
+    docker system prune -af --volumes   # WARNING: removes all unused data
+    docker system df                    # check usage before pruning
+
+-------------------------------------------------------------------------------
+
+## 8. Security Guidelines
+
+- Never expose individual module containers to host ports directly.
+  All external traffic must go through `rohul-proxy`.
+- Keep nginx:alpine base image updated monthly with `./run.sh update`.
+- Do not store secrets (passwords, API keys) in Dockerfiles or HTML.
+  Use Docker secrets or environment variable files (.env) for sensitive data.
+- Review logs weekly for unexpected 4xx/5xx responses.
+- Restrict Docker socket access to authorized users only:
+    sudo usermod -aG docker <username>
+
+-------------------------------------------------------------------------------
+
+## 9. Useful Docker Commands Reference
+
+| Task                              | Command                                    |
+|-----------------------------------|--------------------------------------------|
+| List running containers           | `docker ps`                                |
+| List all containers               | `docker ps -a`                             |
+| List images                       | `docker images`                            |
+| Enter container shell             | `docker exec -it rohul-hr sh`              |
+| View resource usage               | `docker stats`                             |
+| Remove stopped containers         | `docker container prune`                   |
+| Remove unused images              | `docker image prune`                       |
+| Remove unused volumes             | `docker volume prune`                      |
+| Full system cleanup               | `docker system prune -af`                  |
+| Show network info                 | `docker network inspect rohul_default`     |
+
+-------------------------------------------------------------------------------
+
+## 10. Contact & Escalation
+
+| Level     | Action                                                  |
+|-----------|---------------------------------------------------------|
+| Level 1   | Run `./run.sh health` and restart affected container    |
+| Level 2   | Run `./run.sh rebuild` to rebuild from source           |
+| Level 3   | Full `./run.sh clean` and `./run.sh start`              |
+| Level 4   | Restore from backup tar archive                         |
+
+===============================================================================
+Last updated: April 2026
