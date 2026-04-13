@@ -1,0 +1,62 @@
+services:
+
+  # ── Reverse Proxy ──────────────────────────────────────────────
+  proxy:
+    image: nginx:alpine
+    container_name: rohul-proxy
+    ports:
+      - "8080:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - hr
+      - parol
+      - sell
+      - tax
+      - vat
+    restart: unless-stopped
+
+  # ── Module: Human Resources ────────────────────────────────────
+  hr:
+    build:
+      context: ./hr
+    container_name: rohul-hr
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  # ── Module: Payroll ────────────────────────────────────────────
+  parol:
+    build:
+      context: ./parol
+    container_name: rohul-parol
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  # ── Module: Sales ──────────────────────────────────────────────
+  sell:
+    build:
+      context: ./sell
+    container_name: rohul-sell
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  # ── Module: Tax ────────────────────────────────────────────────
+  tax:
+    build:
+      context: ./tax
+    container_name: rohul-tax
+    expose:
+      - "80"
+    restart: unless-stopped
+
+  # ── Module: VAT ────────────────────────────────────────────────
+  vat:
+    build:
+      context: ./vat
+    container_name: rohul-vat
+    expose:
+      - "80"
+    restart: unless-stopped
